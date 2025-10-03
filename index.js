@@ -1,5 +1,6 @@
 const buttons = document.querySelectorAll("button");
 const display = document.querySelector("input");
+const max_len = 10;
 
 let currentValue="";
 let previousvalue;
@@ -17,6 +18,9 @@ function reset(){
 
 
 function getInput(e){
+  if (currentValue.length === max_len){
+    return;
+  }
   currentValue += e.target.value;
   lastEnteredNumber = currentValue;
   display.value = currentValue;
@@ -66,26 +70,37 @@ function handleOperation(e){
 function calculate(pre, curr, operation){
   pre = parseFloat(pre);
   curr = parseFloat(curr);
+  let result;
 
   switch (operation){
     case "+":
-      return (pre + curr).toString();
+      result = (pre + curr);
+      break;
     
     case "-":
-      return (pre - curr).toString();
+      result = (pre - curr);
+      break;
     
     case "*":
-      return (pre * curr).toString();
-
+      result = (pre * curr);
+      break;
     case "/":
       if (curr === 0){
-        return "error";
+        result = "error";
       }
       else{
-        return (pre / curr).toString();
+        result = (pre / curr);
       }
+
+    }
     
-    
+      
+  if ( typeof result === "number" && result.toString().length > max_len){
+      return result.toExponential(6).toString();
+  }
+
+  else{
+       return result.toString();
   }
 }
 
