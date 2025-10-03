@@ -4,31 +4,64 @@ const display = document.querySelector("input");
 let currentValue="";
 let previousvalue;
 let operation;
+let lastEnteredNumber;
 
 display.disabled = true;
 
 
+function reset(){
+  currentValue = "";
+  operation = null;
+  previousvalue = null;
+}
+
+
 function getInput(e){
   currentValue += e.target.value;
+  lastEnteredNumber = currentValue;
   display.value = currentValue;
 }
 
+
 function handleOperation(e){
-  if(operation != undefined){
-    previousvalue = calculate(previousvalue, currentValue, operation);
-    display.value = previousvalue;
-  
- 
+
+  if(currentValue === "" && previousvalue == null){
+    return;
   }
+
+   if(operation != undefined && currentValue ===""){
+    result = calculate(previousvalue, lastEnteredNumber, operation);
+    display.value = result; 
+    previousvalue = result;
+    operation = e.target.value;
+  }
+
+  else if(operation != undefined){
+    let result = calculate(previousvalue, currentValue, operation);
+    if (result === "error"){
+      display.value = "error";
+      reset();
+    }
+    else{
+      previousvalue = result;
+      display.value = previousvalue;
+      operation = e.target.value;
+    }
+  
+  }
+ 
   else{
     previousvalue = display.value;
+    operation = e.target.value;
   }
   
 
-  operation = e.target.value;
   currentValue="";
 
+ 
+
 }
+
 
 function calculate(pre, curr, operation){
   pre = parseFloat(pre);
@@ -45,7 +78,13 @@ function calculate(pre, curr, operation){
       return (pre * curr).toString();
 
     case "/":
-      return (pre / curr).toString();
+      if (curr === 0){
+        return "error";
+      }
+      else{
+        return (pre / curr).toString();
+      }
+    
     
   }
 }
@@ -54,7 +93,12 @@ function calculate(pre, curr, operation){
 function handleEqual(){
   let result = calculate(previousvalue, currentValue, operation);
   display.value = result;
-  previousvalue = result;
+  if (result === "error"){
+    previousvalue = null;
+  }
+  else{
+    previousvalue = result;
+  }
   currentValue = "";
   operation = null;
 }
@@ -89,6 +133,24 @@ function handleSign(){
   }
 }
 
+function handlePeriod(){
+  if (currentValue.includes(".")){
+    return;
+  }
+  else if (currentValue != ""){
+      currentValue += ".";
+      display.value += ".";
+    }
+  
+  else if(currentValue === ""){
+    display.value = "";
+    currentValue += ".";
+    display.value += "."
+  }
+ 
+  }
+
+
 
 buttons.forEach((button)=>{
   if (button.classList.contains("num")){
@@ -113,6 +175,10 @@ buttons.forEach((button)=>{
 
   if (button.classList.contains("sign")){
     button.addEventListener("click", handleSign);
+  }
+
+  if(button.classList.contains("period")){
+    button.addEventListener("click", handlePeriod);
   }
   
 })
