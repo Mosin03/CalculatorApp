@@ -106,6 +106,9 @@ function calculate(pre, curr, operation){
 
 
 function handleEqual(){
+  if (currentValue === ""){
+    return;
+  }
   let result = calculate(previousvalue, currentValue, operation);
   display.value = result;
   if (result === "error"){
